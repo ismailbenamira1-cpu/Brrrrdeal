@@ -1,0 +1,16 @@
+# BRRRR Strategy Deal Analyzer (Web Application)
+
+A zero-dependency real estate underwriting web app for **Buy → Rehab → Rent → Refinance → Repeat** deals.
+
+## Features
+- Live underwriting for Hard Money Bridge or All-Cash acquisitions
+- 70% Rule, DSCR, Cap Rate, Cash-on-Cash, and Infinite Return checks
+- Capital recovery & monthly income allocation meters
+- Dual sensitivity tables (Rent vs. Rate and ARV vs. Rehab Overrun)
+- Save & compare deals in browser `localStorage`
+- Export to CSV, JSON, or Print/PDF
+
+## Run Locally or Deploy
+- **Local:** Open `index.html` in any browser.
+- **GitHub Pages:** Upload these files to a repo and enable **Settings → Pages → `main` / `/ (root)`**.
+- **Netlify:** Drag and drop the folder onto `https://app.netlify.com/drop`.

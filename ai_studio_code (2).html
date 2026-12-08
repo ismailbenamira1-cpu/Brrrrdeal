@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRRRR Deal Analyzer — U.S. Real Estate Underwriting</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <h1>BRRRR Strategy Deal Analyzer</h1>
+      <p>Buy → Rehab → Rent → Refinance → Repeat</p>
+    </div>
+    <div class="toolbar">
+      <button id="btnPresetGood" type="button">Good Deal (IN)</button>
+      <button id="btnPresetWeak" type="button">Weak Deal (TX)</button>
+      <button id="btnSaveDeal" type="button" class="btn-secondary">Save Deal</button>
+      <button id="btnExportCsv" type="button">Export CSV</button>
+      <button id="btnExportJson" type="button">Export JSON</button>
+      <button id="btnPrint" type="button" class="btn-primary">Print / PDF</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Left Sidebar: Deal Inputs -->
+    <aside class="sidebar no-print" aria-label="Deal Inputs">
+      <div class="group-title">1. Property Details</div>
+      <div class="field">
+        <label for="address">Street Address</label>
+        <input id="address" type="text" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="city">City</label>
+          <input id="city" type="text" />
+        </div>
+        <div class="field">
+          <label for="state">State</label>
+          <input id="state" type="text" maxlength="4" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="propertyType">Property Type</label>
+          <select id="propertyType">
+            <option value="Single Family">Single Family</option>
+            <option value="Duplex">Duplex</option>
+            <option value="Triplex">Triplex</option>
+            <option value="Fourplex">Fourplex</option>
+            <option value="Small Multifamily">Small Multifamily</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sqft">Sq. Ft.</label>
+          <input id="sqft" type="number" min="0" step="50" />
+        </div>
+      </div>
+
+      <div class="group-title">2. Acquisition & Rehab</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="purchasePrice">Purchase Price ($)</label>
+          <input id="purchasePrice" type="number" min="0" step="1000" />
+        </div>
+        <div class="field">
+          <label for="arv">After Repair Value ($)</label>
+          <input id="arv" type="number" min="0" step="1000" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="rehabBudget">Rehab Budget ($)</label>
+          <input id="rehabBudget" type="number" min="0" step="500" />
+        </div>
+        <div class="field">
+          <label for="rehabContingencyPct">Contingency (%)</label>
+          <input id="rehabContingencyPct" type="number" min="0" step="1" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="rehabMonths">Rehab Duration (mo)</label>
+          <input id="rehabMonths" type="number" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label for="buyClosingPct">Buy Closing (%)</label>
+          <input id="buyClosingPct" type="number" min="0" step="0.25" />
+        </div>
+      </div>
+
+      <div class="group-title">3. Purchase / Bridge Financing</div>
+      <div class="field">
+        <label for="financingMode">Acquisition Funding</label>
+        <select id="financingMode">
+          <option value="hard_money">Hard Money / Private Bridge</option>
+          <option value="cash">100% All Cash (No Bridge Loan)</option>
+        </select>
+      </div>
+      <div id="bridgeFields">
+        <div class="grid-2">
+          <div class="field">
+            <label for="downPaymentPct">Down Payment (%)</label>
+            <input id="downPaymentPct" type="number" min="0" max="100" step="1" />
+          </div>
+          <div class="field">
+            <label for="rehabFinancedPct">Rehab Financed (%)</label>
+            <input id="rehabFinancedPct" type="number" min="0" max="100" step="5" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="hmRate">Bridge Rate (%)</label>
+            <input id="hmRate" type="number" min="0" step="0.25" />
+          </div>
+          <div class="field">
+            <label for="hmPoints">Bridge Points (%)</label>
+            <input id="hmPoints" type="number" min="0" step="0.25" />
+          </div>
+        </div>
+      </div>
+
+      <div class="group-title">4. Long-Term Refinance</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="refiLtv">Refi LTV (%)</label>
+          <input id="refiLtv" type="number" min="0" max="95" step="1" />
+        </div>
+        <div class="field">
+          <label for="refiRate">Interest Rate (%)</label>
+          <input id="refiRate" type="number" min="0" step="0.125" />
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="refiTermYears">Term (yr)</label>
+          <input id="refiTermYears" type="number" min="1" step="5" />
+        </div>
+        <div class="field">
+          <label for="refiPointsPct">Points (%)</label>
+          <input id="refiPointsPct" type="number" min="0" step="0.25" />
+        </div>
+        <div class="field">
+          <label for="refiClosingPct">Closing (%)</label>
+          <input id="refiClosingPct" type="number" min="0" step="0.25" />
+        </div>
+      </div>
+
+      <div class="group-title">5. Rent & Operating Expenses</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="monthlyRent">Monthly Rent ($)</label>
+          <input id="monthlyRent" type="number" min="0" step="25" />
+        </div>
+        <div class="field">
+          <label for="otherIncome">Other Income ($/mo)</label>
+          <input id="otherIncome" type="number" min="0" step="25" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="taxes">Property Taxes ($/yr)</label>
+          <input id="taxes" type="number" min="0" step="100" />
+        </div>
+        <div class="field">
+          <label for="insurance">Insurance ($/yr)</label>
+          <input id="insurance" type="number" min="0" step="50" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="pmPct">Management (%)</label>
+          <input id="pmPct" type="number" min="0" step="0.5" />
+        </div>
+        <div class="field">
+          <label for="vacancyPct">Vacancy (%)</label>
+          <input id="vacancyPct" type="number" min="0" step="0.5" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="maintPct">Maintenance (%)</label>
+          <input id="maintPct" type="number" min="0" step="0.5" />
+        </div>
+        <div class="field">
+          <label for="capexPct">CapEx Reserve (%)</label>
+          <input id="capexPct" type="number" min="0" step="0.5" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="utilitiesOwner">Owner Utilities ($/yr)</label>
+          <input id="utilitiesOwner" type="number" min="0" step="100" />
+        </div>
+        <div class="field">
+          <label for="hoaOther">HOA / Other ($/yr)</label>
+          <input id="hoaOther" type="number" min="0" step="100" />
+        </div>
+      </div>
+
+      <div class="group-title">6. Underwriting Targets</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="minCoc">Min CoC (%)</label>
+          <input id="minCoc" type="number" min="0" step="1" />
+        </div>
+        <div class="field">
+          <label for="minDscr">Min DSCR (x)</label>
+          <input id="minDscr" type="number" min="0.5" step="0.05" />
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Dashboard -->
+    <main class="dashboard">
+      <div id="verdictBanner" class="verdict-banner"></div>
+
+      <!-- KPI Strip -->
+      <section class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Monthly Cash Flow</span>
+          <strong class="kpi-value" id="kpiMonthlyCf">$0</strong>
+          <span class="kpi-sub" id="kpiAnnualCf">$0/yr</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Capital Recovered</span>
+          <strong class="kpi-value" id="kpiCapRec">0%</strong>
+          <span class="kpi-sub" id="kpiCashOut">$0 net cash out</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Cash Left in Deal</span>
+          <strong class="kpi-value" id="kpiCashLeft">$0</strong>
+          <span class="kpi-sub" id="kpiPreRefi">$0 pre-refi</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">DSCR</span>
+          <strong class="kpi-value" id="kpiDscr">0.00x</strong>
+          <span class="kpi-sub" id="kpiDscrTarget">Target 1.20x</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Cash-on-Cash</span>
+          <strong class="kpi-value" id="kpiCoc">0%</strong>
+          <span class="kpi-sub" id="kpiCapRate">Cap Rate 0%</span>
+        </article>
+      </section>
+
+      <!-- Visual Bars + Scorecard -->
+      <section class="panel-grid-2">
+        <div class="card">
+          <h2>Underwriting Scorecard</h2>
+          <div id="scorecardChecklist" class="checklist"></div>
+        </div>
+        <div class="card">
+          <h2>Visual Deal Health</h2>
+          <div class="meter-block">
+            <div class="meter-header">
+              <span>Capital Recovered at Refi</span>
+              <span id="recoveryBarLabel">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="recoveryBarFill" class="progress-fill"></div>
+            </div>
+          </div>
+          <div class="meter-block">
+            <div class="meter-header">
+              <span>Gross Monthly Income Allocation</span>
+            </div>
+            <div id="monthlySplitBar" class="stacked-bar"></div>
+            <div id="monthlySplitLegend" class="legend"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Financial Breakdown Tables -->
+      <section class="panel-grid-2">
+        <div class="card">
+          <h2>Acquisition, Bridge & Refinance</h2>
+          <table id="acqTable"></table>
+        </div>
+        <div class="card">
+          <h2>Stabilized Year-1 Proforma</h2>
+          <table id="opsTable"></table>
+        </div>
+      </section>
+
+      <!-- Sensitivity Matrices -->
+      <section class="panel-grid-2">
+        <div class="card">
+          <h2>Sensitivity: Monthly Cash Flow (Rent Δ vs. Refi Rate)</h2>
+          <table id="sens1Table"></table>
+        </div>
+        <div class="card">
+          <h2>Sensitivity: Cash Left in Deal (ARV Δ vs. Rehab Overrun)</h2>
+          <table id="sens2Table"></table>
+        </div>
+      </section>
+
+      <!-- Saved Deals Comparison -->
+      <section class="card no-print">
+        <div class="card-head">
+          <h2>Saved Deals Comparison</h2>
+          <button id="btnClearSaved" type="button">Clear All</button>
+        </div>
+        <p id="savedEmptyMsg" class="muted">No saved deals yet. Click "Save Deal" above to compare properties side-by-side.</p>
+        <div class="table-wrap">
+          <table id="savedDealsTable" hidden>
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th class="num">Purchase</th>
+                <th class="num">ARV</th>
+                <th class="num">Monthly CF</th>
+                <th class="num">Cash Left</th>
+                <th class="num">DSCR</th>
+                <th>Verdict</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="savedDealsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
